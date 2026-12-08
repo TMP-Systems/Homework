@@ -26,7 +26,7 @@
       margin: 0;
     }
 
-    .checklist-card {
+    .card {
       background: var(--card-bg);
       width: 100%;
       max-width: 480px;
@@ -36,6 +36,114 @@
       border: 1px solid var(--border);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    /* Auth Styles */
+    .auth-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-header h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.4rem;
+    }
+
+    .auth-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .auth-btn {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .auth-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      text-align: center;
+      margin: 0;
+    }
+
+    .auth-toggle {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .auth-toggle button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    /* Top User Bar */
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .logout-btn:hover {
+      background-color: #fee2e2;
+    }
+
+    /* Checklist Styles */
     .checklist-header {
       display: flex;
       justify-content: space-between;
@@ -72,7 +180,6 @@
       border-color: var(--muted);
     }
 
-    /* Add task form */
     .add-form {
       display: flex;
       gap: 8px;
@@ -108,7 +215,6 @@
       background-color: var(--accent-hover);
     }
 
-    /* Checklist items */
     .checklist {
       list-style: none;
       padding: 0;
@@ -173,29 +279,72 @@
   </style>
 </head>
 <body>
-  <main class="checklist-card">
+
+  <!-- Auth Card -->
+  <section class="card" id="auth-card">
+    <div class="auth-header">
+      <h2 id="auth-title">Sign In</h2>
+      <p id="auth-subtitle">Access your saved checklists</p>
+    </div>
+    <form class="auth-form" id="auth-form">
+      <input type="text" class="auth-input" id="username-input" placeholder="Username" required autocomplete="username" />
+      <input type="password" class="auth-input" id="password-input" placeholder="Password" required autocomplete="current-password" />
+      <p class="auth-error hidden" id="auth-error"></p>
+      <button type="submit" class="auth-btn" id="auth-submit-btn">Sign In</button>
+    </form>
+    <div class="auth-toggle">
+      <span id="auth-toggle-text">Don't have an account?</span>
+      <button type="button" id="auth-toggle-btn">Sign Up</button>
+    </div>
+  </section>
+
+  <!-- Checklist Card -->
+  <main class="card hidden" id="app-card">
+    <div class="user-bar">
+      <span>Signed in as <strong id="current-user-display"></strong></span>
+      <button type="button" class="logout-btn" id="logout-btn">Log Out</button>
+    </div>
     <div class="checklist-header">
       <h2 id="list-title" contenteditable="true" title="Click to edit title">Project Launch Checklist</h2>
       <button type="button" class="reset-btn" id="reset-btn">Uncheck All</button>
     </div>
-
     <form class="add-form" id="add-form">
       <input type="text" class="add-input" id="new-task-input" placeholder="Add a new item..." required />
       <button type="submit" class="add-btn">Add</button>
     </form>
-
     <ul class="checklist" id="checklist"></ul>
   </main>
 
   <script>
+    // DOM Elements - Auth
+    const authCard = document.getElementById('auth-card');
+    const appCard = document.getElementById('app-card');
+    const authForm = document.getElementById('auth-form');
+    const authTitle = document.getElementById('auth-title');
+    const authSubtitle = document.getElementById('auth-subtitle');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const authToggleText = document.getElementById('auth-toggle-text');
+    const authToggleBtn = document.getElementById('auth-toggle-btn');
+    const authError = document.getElementById('auth-error');
+    const usernameInput = document.getElementById('username-input');
+    const passwordInput = document.getElementById('password-input');
+    const currentUserDisplay = document.getElementById('current-user-display');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // DOM Elements - Checklist
     const checklistEl = document.getElementById('checklist');
     const addForm = document.getElementById('add-form');
     const newTaskInput = document.getElementById('new-task-input');
     const resetBtn = document.getElementById('reset-btn');
     const titleEl = document.getElementById('list-title');
 
-    const STORAGE_KEY = 'custom-checklist-items';
-    const TITLE_KEY = 'custom-checklist-title';
+    // Storage Keys
+    const USERS_KEY = 'checklist-users';
+    const SESSION_KEY = 'checklist-active-user';
+
+    let isSignUpMode = false;
+    let currentUser = localStorage.getItem(SESSION_KEY);
+    let tasks = [];
 
     const defaultTasks = [
       { id: '1', text: 'Verify responsive layout on mobile and desktop', completed: false },
@@ -204,121 +353,179 @@
       { id: '4', text: 'Review page titles and meta descriptions', completed: false }
     ];
 
-    // Load saved title and tasks
-    const savedTitle = localStorage.getItem(TITLE_KEY);
-    if (savedTitle) titleEl.textContent = savedTitle;
-
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultTasks;
-
-    function saveTasks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    }
-
-    function renderTasks() {
-      checklistEl.innerHTML = '';
-
-      tasks.forEach((task) => {
-        const li = document.createElement('li');
-        if (task.completed) li.classList.add('completed');
-
-        // Checkbox
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = task.completed;
-        checkbox.addEventListener('change', () => {
-          task.completed = checkbox.checked;
-          li.classList.toggle('completed', task.completed);
-          saveTasks();
-        });
-
-        // Editable Text
-        const textSpan = document.createElement('span');
-        textSpan.className = 'task-text';
-        textSpan.contentEditable = true;
-        textSpan.textContent = task.text;
-
-        textSpan.addEventListener('blur', () => {
-          const updatedText = textSpan.textContent.trim();
-          if (updatedText) {
-            task.text = updatedText;
-            saveTasks();
-          } else {
-            // Restore previous text if left completely blank
-            textSpan.textContent = task.text;
-          }
-        });
-
-        textSpan.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            textSpan.blur();
-          }
-        });
-
-        // Delete Button
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'delete-btn';
-        deleteBtn.innerHTML = '&times;';
-        deleteBtn.title = 'Delete item';
-        deleteBtn.addEventListener('click', () => {
-          tasks = tasks.filter((t) => t.id !== task.id);
-          saveTasks();
-          renderTasks();
-        });
-
-        li.appendChild(checkbox);
-        li.appendChild(textSpan);
-        li.appendChild(deleteBtn);
-        checklistEl.appendChild(li);
-      });
-    }
-
-    // Add new task
-    addForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = newTaskInput.value.trim();
-      if (!text) return;
-
-      tasks.push({
-        id: Date.now().toString(),
-        text: text,
-        completed: false
-      });
-
-      newTaskInput.value = '';
-      saveTasks();
-      renderTasks();
-    });
-
-    // Save edited title
-    titleEl.addEventListener('blur', () => {
-      const updatedTitle = titleEl.textContent.trim();
-      if (updatedTitle) {
-        localStorage.setItem(TITLE_KEY, updatedTitle);
+    // Toggle between Sign In and Sign Up
+    authToggleBtn.addEventListener('click', () => {
+      isSignUpMode = !isSignUpMode;
+      authError.classList.add('hidden');
+      if (isSignUpMode) {
+        authTitle.textContent = 'Create Account';
+        authSubtitle.textContent = 'Sign up to start your checklist';
+        authSubmitBtn.textContent = 'Sign Up';
+        authToggleText.textContent = 'Already have an account?';
+        authToggleBtn.textContent = 'Sign In';
+        passwordInput.autocomplete = 'new-password';
       } else {
-        titleEl.textContent = localStorage.getItem(TITLE_KEY) || 'Project Launch Checklist';
+        authTitle.textContent = 'Sign In';
+        authSubtitle.textContent = 'Access your saved checklists';
+        authSubmitBtn.textContent = 'Sign In';
+        authToggleText.textContent = "Don't have an account?";
+        authToggleBtn.textContent = 'Sign Up';
+        passwordInput.autocomplete = 'current-password';
       }
     });
 
-    titleEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        titleEl.blur();
-      }
-    });
+    // Simple hash helper using Web Crypto API
+    async function hashPassword(password) {
 
-    // Uncheck all tasks
-    resetBtn.addEventListener('click', () => {
-      tasks.forEach((task) => (task.completed = false));
-      saveTasks();
-      renderTasks();
-    });
-
-    // Initial render
-    renderTasks();
-  </script>
-</body>
-</html>
-
-
+    const encoder = new TextEncoder();
+const data = encoder.encode(password);
+const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+return Array.from(new Uint8Array(hashBuffer))
+.map((b) => b.toString(16).padStart(2, '0'))
+.join('');
+}
+function showError(message) {
+authError.textContent = message;
+authError.classList.remove('hidden');
+}
+// Handle Auth Submit
+authForm.addEventListener('submit', async (e) => {
+e.preventDefault();
+authError.classList.add('hidden');
+const username = usernameInput.value.trim().toLowerCase();
+const password = passwordInput.value;
+if (!username || !password) return;
+const users = JSON.parse(localStorage.getItem(USERS_KEY)) || {};
+const hashedPassword = await hashPassword(password);
+if (isSignUpMode) {
+if (users[username]) {
+showError('Username is already taken.');
+return;
+}
+users[username] = hashedPassword;
+localStorage.setItem(USERS_KEY, JSON.stringify(users));
+loginUser(username);
+} else {
+if (!users[username] || users[username] !== hashedPassword) {
+showError('Invalid username or password.');
+return;
+}
+loginUser(username);
+}
+});
+function loginUser(username) {
+currentUser = username;
+localStorage.setItem(SESSION_KEY, username);
+usernameInput.value = '';
+passwordInput.value = '';
+initApp();
+}
+logoutBtn.addEventListener('click', () => {
+currentUser = null;
+localStorage.removeItem(SESSION_KEY);
+appCard.classList.add('hidden');
+authCard.classList.remove('hidden');
+});
+// User-scoped Storage Helpers
+function getUserTasksKey() {
+return checklist-items-${currentUser};
+}
+function getUserTitleKey() {
+return checklist-title-${currentUser};
+}
+function saveTasks() {
+localStorage.setItem(getUserTasksKey(), JSON.stringify(tasks));
+}
+function initApp() {
+if (!currentUser) {
+authCard.classList.remove('hidden');
+appCard.classList.add('hidden');
+return;
+}
+authCard.classList.add('hidden');
+appCard.classList.remove('hidden');
+currentUserDisplay.textContent = currentUser;
+const savedTitle = localStorage.getItem(getUserTitleKey());
+titleEl.textContent = savedTitle || 'Project Launch Checklist';
+const savedTasks = localStorage.getItem(getUserTasksKey());
+tasks = savedTasks ? JSON.parse(savedTasks) : [...defaultTasks];
+renderTasks();
+}
+function renderTasks() {
+checklistEl.innerHTML = '';
+tasks.forEach((task) => {
+const li = document.createElement('li');
+if (task.completed) li.classList.add('completed');
+const checkbox = document.createElement('input');
+checkbox.type = 'checkbox';
+checkbox.checked = task.completed;
+checkbox.addEventListener('change', () => {
+task.completed = checkbox.checked;
+li.classList.toggle('completed', task.completed);
+saveTasks();
+});
+const textSpan = document.createElement('span');
+textSpan.className = 'task-text';
+textSpan.contentEditable = true;
+textSpan.textContent = task.text;
+textSpan.addEventListener('blur', () => {
+const updatedText = textSpan.textContent.trim();
+if (updatedText) {
+task.text = updatedText;
+saveTasks();
+} else {
+textSpan.textContent = task.text;
+}
+});
+textSpan.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+textSpan.blur();
+}
+});
+const deleteBtn = document.createElement('button');
+deleteBtn.type = 'button';
+deleteBtn.className = 'delete-btn';
+deleteBtn.innerHTML = '×';
+deleteBtn.title = 'Delete item';
+deleteBtn.addEventListener('click', () => {
+tasks = tasks.filter((t) => t.id !== task.id);
+saveTasks();
+renderTasks();
+});
+li.appendChild(checkbox);
+li.appendChild(textSpan);
+li.appendChild(deleteBtn);
+checklistEl.appendChild(li);
+});
+}
+addForm.addEventListener('submit', (e) => {
+e.preventDefault();
+const text = newTaskInput.value.trim();
+if (!text) return;
+tasks.push({ id: Date.now().toString(), text: text, completed: false });
+newTaskInput.value = '';
+saveTasks();
+renderTasks();
+});
+titleEl.addEventListener('blur', () => {
+const updatedTitle = titleEl.textContent.trim();
+if (updatedTitle) {
+localStorage.setItem(getUserTitleKey(), updatedTitle);
+} else {
+titleEl.textContent = localStorage.getItem(getUserTitleKey()) || 'Project Launch Checklist';
+}
+});
+titleEl.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+titleEl.blur();
+}
+});
+resetBtn.addEventListener('click', () => {
+tasks.forEach((task) => (task.completed = false));
+saveTasks();
+renderTasks();
+});
+// Boot
+initApp();
